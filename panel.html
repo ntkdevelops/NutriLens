@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriLens — Activity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-gradient: linear-gradient(180deg, rgba(235,225,225,1) 0%, rgba(246,246,246,1) 30%, rgba(255,255,255,1) 100%);
+  --bg-card:#FFFFFF;
+  --bg-card-2:#F6F6F6;
+  --text:#111111;
+  --text-2:#666666;
+  --text-3:#999999;
+  --accent:#111111;
+  --sans:'Inter',system-ui,sans-serif;
+  --coral:#FF6B6B;
+  --amber:#F29D38;
+  --sky:#5AC8FA;
+}
+body{
+  font-family:var(--sans);
+  background:var(--bg-gradient);
+  background-attachment: fixed;
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── APP CONTAINER ── */
+.app-container {
+  width: 100%;
+  max-width: 440px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ── HEADER ── */
+.header {
+  padding: 24px 24px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+.header-logo-icon { font-size: 1.4rem; }
+.streak-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #FFFFFF;
+  padding: 6px 14px;
+  border-radius: 100px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+}
+.streak-icon { color: var(--amber); }
+
+/* ── CALENDAR ROW ── */
+.calendar-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 24px 24px;
+}
+.cal-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-3);
+  position: relative;
+  width: 40px;
+  cursor: pointer;
+}
+.cal-day.active { color: var(--text); }
+.cal-letter {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+.cal-day.active .cal-letter {
+  font-weight: 800;
+}
+/* Progress rings on letters */
+.ring-bg {
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+}
+.cal-day.progress-100 .ring-bg { border-color: rgba(60,200,80,0.3); }
+.cal-day.progress-100 .ring-bg::after {
+  content: ''; position: absolute; inset: -1.5px; border-radius: 50%;
+  border: 1.5px solid #3CC850;
+}
+.cal-day.progress-partial .ring-bg { border-color: transparent; }
+.cal-day.progress-partial .ring-bg::after {
+  content: ''; position: absolute; inset: -1.5px; border-radius: 50%;
+  border: 1.5px solid var(--text);
+  clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
+}
+
+/* ── TOP CARDS METRICS ── */
+.metrics-row {
+  display: flex;
+  gap: 16px;
+  padding: 0 24px 16px;
+}
+.metric-card {
+  flex: 1;
+  background: var(--bg-card);
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+  display: flex;
+  flex-direction: column;
+}
+.mc-header { margin-bottom: 20px; }
+.mc-val { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+.mc-sub { font-size: 0.75rem; color: var(--text); font-weight: 600; margin-top: 2px; }
+
+/* Left Card - Donut */
+.mc-donut-wrap {
+  position: relative;
+  width: 80px; height: 80px;
+  margin: auto;
+}
+.mc-donut-svg { transform: rotate(-90deg); }
+.mc-donut-bg { fill: none; stroke: var(--bg-card-2); stroke-width: 12; }
+.mc-donut-fg { fill: none; stroke: var(--text); stroke-width: 12; stroke-linecap: round; stroke-dasharray: 201; stroke-dashoffset: 40; }
+.mc-donut-icon {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+}
+
+/* Right Card - List */
+.mc-list { display: flex; flex-direction: column; gap: 14px; margin-top: auto;}
+.mc-list-item { display: flex; align-items: center; gap: 10px; }
+.mc-list-icon {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 0.9rem;
+}
+.mc-list-text { display: flex; flex-direction: column; }
+.mc-list-lbl { font-size: 0.7rem; color: var(--text-2); font-weight: 600;}
+.mc-list-val { font-size: 0.8rem; font-weight: 800; }
+
+/* ── WATER TRACKER ── */
+.water-card {
+  margin: 0 24px 24px;
+  background: var(--bg-card);
+  border-radius: 24px;
+  padding: 16px 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.water-icon {
+  width: 48px; height: 48px; border-radius: 14px;
+  background: #F4F8FF; color: var(--sky);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; flex-shrink: 0;
+}
+.water-info { flex: 1; }
+.water-lbl { font-size: 0.85rem; color: var(--text); font-weight: 500; margin-bottom: 4px; }
+.water-val { font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.water-settings { color: var(--text-3); font-size: 0.9rem; cursor: pointer; }
+.water-actions { display: flex; align-items: center; gap: 10px; }
+.w-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; border: none; cursor: pointer;
+}
+.w-btn.minus { background: #fff; border: 1.5px solid var(--text); color: var(--text); }
+.w-btn.plus { background: var(--text); color: #fff; }
+
+.pagination-dots {
+  display: flex; justify-content: center; gap: 6px; margin-bottom: 24px;
+}
+.dot { width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--text-3); }
+.dot.active { background: var(--text); border-color: var(--text); }
+
+/* ── RECENT LOGS ── */
+.section-title {
+  padding: 0 24px 16px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.logs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 24px 100px;
+}
+
+.log-item {
+  background: var(--bg-card);
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+  display: flex;
+  gap: 16px;
+}
+.log-item.no-bg { background: transparent; padding: 0; box-shadow: none; border-radius:0;}
+.log-item.no-bg .log-thumb { background: #FFFFFF;}
+
+.log-thumb {
+  width: 100px; height: 100px; border-radius: 16px;
+  overflow: hidden; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem;
+}
+.log-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.log-thumb-icon {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: #FFFFFF;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid #F0F0F0;
+}
+
+.log-info { flex: 1; padding-top: 4px; }
+.log-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;}
+.log-name { font-size: 0.95rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;}
+.log-time { font-size: 0.7rem; font-weight: 700; color: var(--text-2); background: var(--bg-card-2); padding: 4px 8px; border-radius: 100px;}
+
+.log-kcal { font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 6px; margin-bottom: 12px;}
+.log-macros { display: flex; gap: 12px; }
+.log-macro { display: flex; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 600; color: var(--text); }
+.lm-icon { font-size: 0.8rem; }
+
+/* ── FAB ── */
+.fab {
+  position: fixed;
+  bottom: 100px;
+  right: 24px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #111111;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 300;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  cursor: pointer;
+  border: none;
+  z-index: 100;
+}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 84px;
+  background: #FFFFFF;
+  border-top: 1px solid var(--bg-card-2);
+  display: flex;
+  justify-content: space-around;
+  padding: 12px 24px 24px;
+  z-index: 90;
+}
+.bn-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #B0B0B0;
+  text-decoration: none;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.bn-item.active { color: var(--text); }
+.bn-icon { font-size: 1.4rem; }
+
+/* SVG Icons */
+.svg-icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bn-item.active .svg-icon { stroke-width: 2.5; }
+
+/* Progress graph styles */
+.progress-card {
+  background: var(--bg-card);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+  margin: 0 24px 24px;
+}
+</style>
+</head>
+<body>
+
+<div class="app-container" id="app">
+
+  <!-- Activity View (Home/Default) -->
+  <div id="view-activity">
+    <header class="header">
+      <div class="header-logo"><span class="header-logo-icon">🍎</span> NutriLens</div>
+      <div class="streak-pill"><span class="streak-icon">🔥</span> 1</div>
+    </header>
+
+    <div class="calendar-row">
+      <div class="cal-day progress-100">
+        <div class="ring-bg"></div>
+        <div class="cal-letter">S</div>
+        <div class="cal-num">27</div>
+      </div>
+      <div class="cal-day progress-100">
+        <div class="ring-bg"></div>
+        <div class="cal-letter">M</div>
+        <div class="cal-num">28</div>
+      </div>
+      <div class="cal-day progress-100">
+        <div class="ring-bg"></div>
+        <div class="cal-letter">T</div>
+        <div class="cal-num">29</div>
+      </div>
+      <div class="cal-day progress-100">
+        <div class="ring-bg"></div>
+        <div class="cal-letter">W</div>
+        <div class="cal-num">30</div>
+      </div>
+      <div class="cal-day progress-100">
+        <div class="ring-bg"></div>
+        <div class="cal-letter">T</div>
+        <div class="cal-num">1</div>
+      </div>
+      <div class="cal-day active progress-partial">
+        <div class="ring-bg"></div>
+        <div class="cal-letter">F</div>
+        <div class="cal-num" style="color:var(--text);font-weight:800">2</div>
+      </div>
+      <div class="cal-day" style="color:var(--text-3);opacity:0.5">
+        <div class="cal-letter">S</div>
+        <div class="cal-num">3</div>
+      </div>
+    </div>
+
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="mc-header">
+          <div class="mc-val">9,845<span style="font-size:0.8rem;color:var(--text-3)">/10,000</span></div>
+          <div class="mc-sub">Steps today</div>
+        </div>
+        <div class="mc-donut-wrap">
+          <svg class="mc-donut-svg" width="80" height="80" viewBox="0 0 100 100">
+            <circle class="mc-donut-bg" cx="50" cy="50" r="40"/>
+            <circle class="mc-donut-fg" cx="50" cy="50" r="40"/>
+          </svg>
+          <div class="mc-donut-icon">👣</div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="mc-header" style="margin-bottom:12px">
+          <div class="mc-val" style="display:flex;align-items:center;gap:6px"><span style="font-size:1.1rem">🔥</span> 332</div>
+          <div class="mc-sub">Calories burned</div>
+        </div>
+        <div class="mc-list">
+          <div class="mc-list-item">
+            <div class="mc-list-icon">👟</div>
+            <div class="mc-list-text"><span class="mc-list-lbl">Steps</span><span class="mc-list-val">+282</span></div>
+          </div>
+          <div class="mc-list-item">
+            <div class="mc-list-icon">🏋️</div>
+            <div class="mc-list-text"><span class="mc-list-lbl">Weight lifting</span><span class="mc-list-val">+50</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="water-card">
+      <div class="water-icon">💧</div>
+      <div class="water-info">
+        <div class="water-lbl">Water</div>
+        <div class="water-val">24 fl oz (3 cups) <span class="water-settings">⚙️</span></div>
+      </div>
+      <div class="water-actions">
+        <button class="w-btn minus">−</button>
+        <button class="w-btn plus">+</button>
+      </div>
+    </div>
+
+    <div class="pagination-dots">
+      <div class="dot active"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+
+    <h2 class="section-title">Recently logged</h2>
+    
+    <div class="logs-list">
+      
+      <div class="log-item">
+        <div class="log-thumb">
+          <img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Food">
+        </div>
+        <div class="log-info">
+          <div class="log-head">
+            <div class="log-name">Eggs, Avocado, and T...</div>
+            <div class="log-time">12:42 PM</div>
+          </div>
+          <div class="log-kcal">🔥 450 calories</div>
+          <div class="log-macros">
+            <span class="log-macro"><span class="lm-icon" style="color:var(--coral)">🍗</span> 20g</span>
+            <span class="log-macro"><span class="lm-icon" style="color:var(--amber)">🌾</span> 40g</span>
+            <span class="log-macro"><span class="lm-icon" style="color:var(--sky)">🥑</span> 25g</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="log-item no-bg">
+        <div class="log-thumb">
+          <div class="log-thumb-icon" style="font-size: 2rem;">🏋️</div>
+        </div>
+        <div class="log-info">
+          <div class="log-head">
+            <div class="log-name" style="font-weight: 500;">Weight lifting</div>
+            <div class="log-time" style="background:var(--bg-card); box-shadow:0 2px 8px rgba(0,0,0,0.03)">12:42 PM</div>
+          </div>
+          <div class="log-kcal">🔥 50 calories</div>
+          <div class="log-macros" style="color:var(--text-3); font-weight:500;">
+            <span>☀️ Intensity: Medium</span>
+            <span>⏱️ 15 Mins</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <button class="fab">+</button>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <a href="#" class="bn-item active" onclick="switchView('activity')">
+      <svg class="svg-icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </a>
+    <a href="#" class="bn-item" onclick="switchView('progress')">
+      <svg class="svg-icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Progress
+    </a>
+    <a href="auth.html" class="bn-item">
+      <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </a>
+  </nav>
+
+</div>
+
+<script>
+function switchView(view) {
+  // basic stub for navigation interactions
+  document.querySelectorAll('.bn-item').forEach(el=>el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
+</script>
+</body>
+</html>
